@@ -41,6 +41,11 @@ export default function Home() {
     setSelectedStationId(null)
   }
 
+  const handleNavigateDashboard = () => {
+    setSelectedStationId(null)
+    setCurrentView("dashboard")
+  }
+
   const handleLogout = async () => {
     const token = auth?.token
     const email = auth?.user.email
@@ -87,7 +92,12 @@ export default function Home() {
       )}
       {currentView === "users" && auth.token && <UserManagement token={auth.token} />}
       {currentView === "detail" && selectedStationId && auth.token && (
-        <StationDetail stationId={selectedStationId} token={auth.token} onBack={handleBack} />
+        <StationDetail
+          stationId={selectedStationId}
+          token={auth.token}
+          onBack={handleBack}
+          onNavigateDashboard={handleNavigateDashboard}
+        />
       )}
     </DashboardLayout>
   )

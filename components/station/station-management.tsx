@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Search, Pencil, Eye, Trash2 } from "lucide-react"
+import { Eye, Pencil, Plus, Search, Trash2, Zap } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import {
   createStation,
@@ -231,78 +231,109 @@ export default function StationManagement({ onViewStation, token }: StationManag
   }
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Station Management</h1>
-      <div className="flex justify-between items-center mb-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search stations..."
-            className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-3">
+            <Zap className="w-6 h-6 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-1">Station Management</h1>
+            <p className="text-muted-foreground">Monitor and manage every charging station in the network.</p>
+          </div>
         </div>
         <button
+          type="button"
           onClick={() => setIsCreateModalOpen(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-700 dark:hover:bg-blue-800"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          Create Station
+          <Plus className="h-4 w-4" />
+          Create station
         </button>
       </div>
 
-      {isLoading && <p>Loading stations...</p>}
-      {error && <p className="text-red-500">{error}</p>}
-
-      {!isLoading && filteredStations.length === 0 && (
-        <p>No stations found. Create a new one!</p>
-      )}
-
-      {!isLoading && filteredStations.length > 0 && (
-        <div className="grid gap-4">
-          {filteredStations.map((station) => (
-            <div
-              key={station.id}
-              className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md flex justify-between items-center"
-            >
-              <div>
-                <h3 className="text-xl font-bold mb-1">{station.name}</h3>
-                <p className="text-gray-600 dark:text-gray-400">{station.address}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-300">
-                  Status: <span className={getStatusBadgeClasses(station.status)}>{station.status}</span>
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-300">
-                  Price: {formatCurrency(station.pricePerKwh)}/kWh
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-300">
-                  Created: {formatDate(station.createdAt)}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => onViewStation(station.id)}
-                  className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                >
-                  <Eye className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => handleOpenEdit(station)}
-                  className="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
-                >
-                  <Pencil className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => handleDeleteStation(station)}
-                  className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
-                >
-                  <Trash2 className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-          ))}
+      <div className="bg-card rounded-lg border border-border p-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search by name or address..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          />
         </div>
-      )}
+      </div>
+
+      <div className="bg-card rounded-lg border border-border overflow-hidden">
+        <div className="overflow-x-auto">
+          {isLoading ? (
+            <div className="px-6 py-8 text-sm text-muted-foreground">Loading stations...</div>
+          ) : error ? (
+            <div className="px-6 py-8 text-sm text-destructive">{error}</div>
+          ) : filteredStations.length === 0 ? (
+            <div className="px-6 py-8 text-sm text-muted-foreground">No stations found for the current filters.</div>
+          ) : (
+            <table className="w-full">
+              <thead className="bg-secondary border-b border-border">
+                <tr>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Station name</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Address</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Power capacity</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Price / kWh</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Status</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Created at</th>
+                  <th className="px-6 py-3 text-right text-sm font-semibold text-foreground">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStations.map((station) => (
+                  <tr key={station.id} className="border-b border-border hover:bg-secondary/50 transition-colors">
+                    <td className="px-6 py-4 text-sm font-medium text-foreground">{station.name}</td>
+                    <td className="px-6 py-4 text-sm text-muted-foreground">{station.address}</td>
+                    <td className="px-6 py-4 text-sm text-muted-foreground">{station.powerCapacity} kW</td>
+                    <td className="px-6 py-4 text-sm text-muted-foreground">{formatCurrency(station.pricePerKwh)}</td>
+                    <td className="px-6 py-4 text-sm">
+                      <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium capitalize ${getStatusBadgeClasses(station.status)}`}>
+                        {station.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-muted-foreground">{formatDate(station.createdAt)}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onViewStation(station.id)}
+                          className="inline-flex items-center justify-center rounded-md border border-border p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                          aria-label={`View ${station.name}`}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(station)}
+                          className="inline-flex items-center justify-center rounded-md border border-border p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                          aria-label={`Edit ${station.name}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStation(station)}
+                          className="inline-flex items-center justify-center rounded-md border border-border p-2 text-destructive transition-colors hover:bg-secondary"
+                          aria-label={`Delete ${station.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
 
       <StationFormModal
         isOpen={isCreateModalOpen}

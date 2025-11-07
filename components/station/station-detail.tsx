@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, MapPin, ExternalLink } from "lucide-react"
+import { ArrowLeft, ArrowRight, ExternalLink, Loader2, MapPin } from "lucide-react"
 
 import { fetchStationDetail, type Station } from "@/lib/stations"
 import { useToast } from "@/hooks/use-toast"
@@ -10,9 +10,10 @@ interface StationDetailProps {
   stationId: string
   token: string
   onBack: () => void
+  onNavigateDashboard: () => void
 }
 
-export default function StationDetail({ stationId, token, onBack }: StationDetailProps) {
+export default function StationDetail({ stationId, token, onBack, onNavigateDashboard }: StationDetailProps) {
   const { toast } = useToast()
   const [station, setStation] = useState<Station | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -200,6 +201,14 @@ export default function StationDetail({ stationId, token, onBack }: StationDetai
           <p className="text-sm text-muted-foreground">
             Once these series are available, we can visualise them with Recharts or similar libraries.
           </p>
+          <button
+            type="button"
+            onClick={onNavigateDashboard}
+            className="inline-flex items-center gap-2 rounded-md border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+          >
+            View aggregated analytics
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
