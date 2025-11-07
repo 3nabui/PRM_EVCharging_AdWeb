@@ -1,5 +1,6 @@
 "use client"
-import { Zap, Grid3x3, BarChart3, Settings, Users } from "lucide-react"
+import Image from "next/image"
+import { Grid3x3, Users, Zap } from "lucide-react"
 
 interface SidebarProps {
   isOpen: boolean
@@ -22,8 +23,8 @@ export default function Sidebar({ isOpen, currentView, onNavigate }: SidebarProp
     >
       <div className="p-6 border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-            <Zap className="w-6 h-6 text-primary-foreground" />
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Image src="/icon-new.svg" alt="EV charge logo" width={32} height={32} />
           </div>
           {isOpen && <div className="font-bold text-foreground truncate text-sm">EV Charging</div>}
         </div>
